@@ -19,7 +19,12 @@ assert_contains() {
 
 HELPERS=/usr/libexec/haproxy-manager
 MOCK_BIN=/tmp/haproxy-manager-test-bin
+RAW_DRAFT=/tmp/haproxy-manager-draft-00000000000000000000000000000001.cfg
 mkdir -p "$MOCK_BIN" /var/lock
+
+current_revision() {
+	$HELPERS/status --config-revision | cut -f 2
+}
 
 cat > "$MOCK_BIN/ubus" <<'EOF'
 #!/bin/sh
@@ -225,7 +230,7 @@ $HELPERS/recover package install
 assert_eq "$(sha256sum /etc/haproxy.cfg | awk '{ print $1 }')" "$package_hash" "package recovery rewrote a healthy config"
 echo 198.51.100.10 > /tmp/haproxy-manager-test-wan
 
-cat > /tmp/haproxy-manager-raw-test.cfg <<'EOF'
+cat > "$RAW_DRAFT" <<'EOF'
 global
   daemon
 defaults
@@ -239,15 +244,34 @@ frontend test
 backend test_backend
   server test 127.0.0.1:18081
 EOF
-$HELPERS/apply-raw-file /tmp/haproxy-manager-raw-test.cfg >/dev/null
+before_raw="$(current_revision)"
+stale=0000000000000000000000000000000000000000000000000000000000000000
+cp "$RAW_DRAFT" "$RAW_DRAFT.saved"
+if $HELPERS/apply-raw-file "$RAW_DRAFT" "$stale" >/dev/null 2>&1; then
+	fail "raw apply accepted a stale revision"
+fi
+assert_eq "$(current_revision)" "$before_raw" "stale apply kept live configuration"
+[ ! -e "$RAW_DRAFT" ] || fail "stale apply left a draft behind"
+cp "$RAW_DRAFT.saved" "$RAW_DRAFT"
+$HELPERS/apply-raw-file --check "$RAW_DRAFT" >/dev/null
+assert_eq "$(current_revision)" "$before_raw" "validation kept live configuration"
+mv "$RAW_DRAFT.saved" "$RAW_DRAFT"
+$HELPERS/apply-raw-file "$RAW_DRAFT" "$before_raw" >/dev/null
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" raw "raw apply mode"
 raw_hash="$(sha256sum /etc/haproxy.cfg | awk '{ print $1 }')"
+cp /etc/haproxy.cfg "$RAW_DRAFT"
+last_point="$(cat /root/haproxy-manager-backups/LAST)"
+$HELPERS/apply-raw-file "$RAW_DRAFT" "$raw_hash" >/dev/null
+assert_eq "$(cat /root/haproxy-manager-backups/LAST)" "$last_point" "unchanged draft created no point"
 echo 198.51.100.11 > /tmp/haproxy-manager-test-wan
 $HELPERS/recover ifupdate wan
 assert_eq "$(sha256sum /etc/haproxy.cfg | awk '{ print $1 }')" "$raw_hash" "raw config changed during WAN event"
 
-backup_id="$(basename "$($HELPERS/backup)")"
-$HELPERS/apply --backup "$backup_id" >/dev/null
+if $HELPERS/apply >/dev/null 2>&1; then
+	fail "generated apply overwrote an active custom file"
+fi
+assert_eq "$(current_revision)" "$raw_hash" "custom mode protected from generated apply"
+$HELPERS/apply --replace-raw "$raw_hash" >/dev/null
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" generated "return to generated mode"
 assert_contains "$(cat /etc/haproxy.cfg)" '198.51.100.11:80' "generated WAN listener"
 
@@ -268,6 +292,9 @@ if $HELPERS/recover ifupdate wan; then
 fi
 assert_eq "$(sha256sum /etc/haproxy.cfg | awk '{ print $1 }')" "$before_failure" "failed WAN reconciliation rollback"
 assert_contains "$($HELPERS/incidents)" "rollback-failed" "failed WAN incident result"
+latest_incident="$(cat /root/haproxy-manager-incidents/LAST)"
+assert_contains "$(cat "/root/haproxy-manager-incidents/$latest_incident/diagnostics.log")" \
+	"Kernel OOM messages" "failed WAN reconciliation captured full diagnostics"
 rm -f /tmp/haproxy-manager-test-restart-fail
 echo 198.51.100.12 > /tmp/haproxy-manager-test-wan
 $HELPERS/recover network test
@@ -349,7 +376,7 @@ assert_eq "$($HELPERS/backups | wc -l | tr -d ' ')" 7 "recovery-point retention"
 latest_backup="$(basename "$(sed -n '1p' /root/haproxy-manager-backups/LAST)")"
 assert_eq "$(ls -ld "/root/haproxy-manager-backups/$latest_backup" | cut -c1-10)" drwx------ "recovery-point directory permissions"
 
-cat > /tmp/haproxy-manager-raw-test.cfg <<'EOF'
+cat > "$RAW_DRAFT" <<'EOF'
 global
   daemon
 defaults
@@ -363,9 +390,9 @@ frontend test
 backend test_backend
   server test 127.0.0.1:18081
 EOF
-raw_hash="$(sha256sum /tmp/haproxy-manager-raw-test.cfg | awk '{ print $1 }')"
-$HELPERS/apply-raw-file /tmp/haproxy-manager-raw-test.cfg >/dev/null
-[ ! -e /tmp/haproxy-manager-raw-test.cfg ] || fail "raw apply left its input file in temporary storage"
+raw_hash="$(sha256sum "$RAW_DRAFT" | awk '{ print $1 }')"
+$HELPERS/apply-raw-file "$RAW_DRAFT" "$(current_revision)" >/dev/null
+[ ! -e "$RAW_DRAFT" ] || fail "raw apply left its input file in temporary storage"
 $HELPERS/uninstall
 assert_eq "$(sha256sum /etc/haproxy.cfg | awk '{ print $1 }')" "$raw_hash" "raw config retained after removal cleanup"
 assert_contains "$(uci -q get uhttpd.main.listen_http)" '0.0.0.0:80' "original LuCI IPv4 HTTP bind"

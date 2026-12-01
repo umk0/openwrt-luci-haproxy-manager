@@ -1,6 +1,8 @@
 * text=auto
 *.sh text eol=lf
 *.js text eol=lf
+*.cjs text eol=lf
+/tests/fixtures/*.cfg text eol=lf
 *.css text eol=lf
 *.json text eol=lf
 *.py text eol=lf

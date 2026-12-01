@@ -85,6 +85,10 @@ return baseclass.extend({
 		}.bind(this));
 	},
 
+	saveSettings: function(map) {
+		return map.save(null, true).then(function() { return callUciCommit('haproxy_manager'); });
+	},
+
 	notifyApplied: function() {
 		this.notify(_('Changes saved and applied.'), 'info');
 	},

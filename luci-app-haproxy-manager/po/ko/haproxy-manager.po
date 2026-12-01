@@ -497,3 +497,86 @@ msgstr "생성된 구성이 유효하지 않음"
 
 msgid "Configuration installation failed"
 msgstr "구성을 설치하지 못함"
+msgid "Actions"
+msgstr "작업"
+
+msgid "Active configuration"
+msgstr "활성 구성"
+
+msgid "Apply configuration draft?"
+msgstr "구성 초안을 적용하시겠습니까?"
+
+msgid "Configuration view"
+msgstr "구성 보기"
+
+msgid "Could not read the HAProxy configuration revision."
+msgstr "HAProxy 구성의 리비전을 읽을 수 없습니다."
+
+msgid "Custom rule"
+msgstr "사용자 지정 규칙"
+
+msgid "Default route"
+msgstr "기본 경로"
+
+msgid "Destination port"
+msgstr "대상 포트"
+
+msgid "Details"
+msgstr "상세 정보"
+
+msgid "Discard draft"
+msgstr "초안 버리기"
+
+msgid "Domains"
+msgstr "도메인"
+
+msgid "Edit"
+msgstr "편집"
+
+msgid "Enter a new domain and a valid destination, then select at least one frontend."
+msgstr "새 도메인과 유효한 대상을 입력한 후 프런트엔드를 하나 이상 선택하세요."
+
+msgid "Enter a valid destination host and port."
+msgstr "유효한 대상 호스트와 포트를 입력하세요."
+
+msgid "Enter one or more domain names separated by spaces."
+msgstr "하나 이상의 도메인을 공백으로 구분하여 입력하세요."
+
+msgid "Frontend"
+msgstr "프런트엔드"
+
+msgid "HAProxy configuration changed while loading. Reload the page."
+msgstr "불러오는 동안 HAProxy 구성이 변경되었습니다. 페이지를 새로고침하세요."
+
+msgid "HAProxy draft is too large."
+msgstr "HAProxy 초안이 너무 큽니다."
+
+msgid "HTTPS / SNI"
+msgstr "HTTPS / SNI"
+
+msgid "No services found in this configuration."
+msgstr "이 구성에서 서비스를 찾을 수 없습니다."
+
+msgid "Reject"
+msgstr "거부"
+
+msgid "Review and apply"
+msgstr "검토 및 적용"
+
+msgid "Save to draft"
+msgstr "초안에 저장"
+
+msgid "Select a device or enter a host"
+msgstr "장치를 선택하거나 호스트를 입력하세요"
+
+msgid "Settings saved."
+msgstr "설정이 저장되었습니다."
+
+msgid "This domain already has a route on the selected frontend."
+msgstr "선택한 프런트엔드에 이 도메인의 경로가 이미 있습니다."
+
+msgid "Unapplied draft"
+msgstr "적용하지 않은 초안"
+
+msgid "Whitespace or line endings changed."
+msgstr "공백 또는 줄 끝이 변경되었습니다."

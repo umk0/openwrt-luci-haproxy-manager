@@ -497,3 +497,86 @@ msgstr "Сгенерированная конфигурация недейств
 
 msgid "Configuration installation failed"
 msgstr "Не удалось установить конфигурацию"
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Active configuration"
+msgstr "Активная конфигурация"
+
+msgid "Apply configuration draft?"
+msgstr "Применить черновик конфигурации?"
+
+msgid "Configuration view"
+msgstr "Вид конфигурации"
+
+msgid "Could not read the HAProxy configuration revision."
+msgstr "Не удалось прочитать ревизию конфигурации HAProxy."
+
+msgid "Custom rule"
+msgstr "Особое правило"
+
+msgid "Default route"
+msgstr "Маршрут по умолчанию"
+
+msgid "Destination port"
+msgstr "Порт назначения"
+
+msgid "Details"
+msgstr "Подробнее"
+
+msgid "Discard draft"
+msgstr "Отменить черновик"
+
+msgid "Domains"
+msgstr "Домены"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Enter a new domain and a valid destination, then select at least one frontend."
+msgstr "Укажите новый домен, действительный адрес назначения и хотя бы один входящий интерфейс HAProxy."
+
+msgid "Enter a valid destination host and port."
+msgstr "Укажите действительный хост и порт назначения."
+
+msgid "Enter one or more domain names separated by spaces."
+msgstr "Укажите один или несколько доменов через пробел."
+
+msgid "Frontend"
+msgstr "Входящий интерфейс HAProxy"
+
+msgid "HAProxy configuration changed while loading. Reload the page."
+msgstr "Конфигурация HAProxy изменилась во время загрузки. Обновите страницу."
+
+msgid "HAProxy draft is too large."
+msgstr "Черновик HAProxy слишком большой."
+
+msgid "HTTPS / SNI"
+msgstr "HTTPS / SNI"
+
+msgid "No services found in this configuration."
+msgstr "В этой конфигурации не найдено служб."
+
+msgid "Reject"
+msgstr "Отклонить"
+
+msgid "Review and apply"
+msgstr "Проверить и применить"
+
+msgid "Save to draft"
+msgstr "Сохранить в черновик"
+
+msgid "Select a device or enter a host"
+msgstr "Выберите устройство или введите хост"
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+msgid "This domain already has a route on the selected frontend."
+msgstr "На выбранном входящем интерфейсе уже есть маршрут для этого домена."
+
+msgid "Unapplied draft"
+msgstr "Черновик не применён"
+
+msgid "Whitespace or line endings changed."
+msgstr "Изменились пробелы или окончания строк."

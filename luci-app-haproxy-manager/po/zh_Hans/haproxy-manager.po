@@ -497,3 +497,86 @@ msgstr "生成的配置无效"
 
 msgid "Configuration installation failed"
 msgstr "配置安装失败"
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active configuration"
+msgstr "当前配置"
+
+msgid "Apply configuration draft?"
+msgstr "应用配置草稿？"
+
+msgid "Configuration view"
+msgstr "配置视图"
+
+msgid "Could not read the HAProxy configuration revision."
+msgstr "无法读取 HAProxy 配置版本。"
+
+msgid "Custom rule"
+msgstr "自定义规则"
+
+msgid "Default route"
+msgstr "默认路由"
+
+msgid "Destination port"
+msgstr "目标端口"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Discard draft"
+msgstr "丢弃草稿"
+
+msgid "Domains"
+msgstr "域名"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Enter a new domain and a valid destination, then select at least one frontend."
+msgstr "请输入新域名和有效的目标，然后至少选择一个前端。"
+
+msgid "Enter a valid destination host and port."
+msgstr "请输入有效的目标主机和端口。"
+
+msgid "Enter one or more domain names separated by spaces."
+msgstr "请输入一个或多个域名，用空格分隔。"
+
+msgid "Frontend"
+msgstr "前端"
+
+msgid "HAProxy configuration changed while loading. Reload the page."
+msgstr "HAProxy 配置在加载时发生更改。请重新加载页面。"
+
+msgid "HAProxy draft is too large."
+msgstr "HAProxy 草稿过大。"
+
+msgid "HTTPS / SNI"
+msgstr "HTTPS / SNI"
+
+msgid "No services found in this configuration."
+msgstr "在此配置中未找到服务。"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "Review and apply"
+msgstr "检查并应用"
+
+msgid "Save to draft"
+msgstr "保存到草稿"
+
+msgid "Select a device or enter a host"
+msgstr "选择设备或输入主机"
+
+msgid "Settings saved."
+msgstr "设置已保存。"
+
+msgid "This domain already has a route on the selected frontend."
+msgstr "所选前端已存在此域名的路由。"
+
+msgid "Unapplied draft"
+msgstr "未应用的草稿"
+
+msgid "Whitespace or line endings changed."
+msgstr "空白或换行符有变化。"

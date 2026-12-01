@@ -14,7 +14,10 @@ for `/etc/haproxy.cfg`.
 - SSH and Remote Desktop presets with sensible port defaults.
 - Custom TCP services with multiple `public:destination` port mappings.
 - Optional WAN firewall rule synchronization and conflict detection.
-- Service changes are validated and applied automatically when saved.
+- Generated services are validated on save. With a custom HAProxy file, both
+  the Services list and raw editor work on the same draft for review and apply.
+- Destination host fields offer known devices from LuCI and accept manual
+  addresses or hostnames.
 - HAProxy is recovered after networking becomes ready if an early fixed-address
   bind fails during router startup, and generated listeners are reconciled after
   a dynamic WAN address change.
@@ -86,6 +89,11 @@ Each public TCP port must be unique. The generator rejects conflicts with the
 shared Web listeners and with other TCP services. Firewall automation manages
 only rules marked as owned by HAProxy Manager. Existing redirects are reported
 or disabled during apply according to the selected conflict policy.
+
+With an active custom file, Services reads `/etc/haproxy.cfg` directly. Exact
+HTTP Host and TLS SNI matches can be edited in place. Matching HTTP/HTTPS
+rules are grouped, and default routes, shared backends, and rejection rules are
+visible. Use Raw Config for advanced rules and review the draft before applying.
 
 ## Build
 

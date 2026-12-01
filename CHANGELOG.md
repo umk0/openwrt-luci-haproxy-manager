@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+- Edit the active HAProxy file through a visual service list and text editor
+  sharing one draft. Exact HTTP Host and TLS SNI rules can be added or edited,
+  with dedicated backend endpoints and default routes visible in Services.
+- Select a destination from LuCI's known devices or enter an address manually.
+- Review changes, validate and reject stale edits before taking a recovery point
+  and applying the draft. Preserve advanced directives and ordering.
+- Block generated apply from replacing an active custom file without an
+  explicit revision. Save recovery settings in custom mode without restarting.
+- Collect full diagnostics for failed WAN reconciliation and send optional
+  notifications even when incident storage is unavailable.
+
 ## 0.6.1 - 2026-08-24
 
 - Keep package removal possible when best-effort runtime cleanup is incomplete.

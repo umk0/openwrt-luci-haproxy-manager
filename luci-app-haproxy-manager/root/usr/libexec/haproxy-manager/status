@@ -1,6 +1,12 @@
 #!/bin/sh
 . /usr/libexec/haproxy-manager/common.sh
 
+if [ "${1:-}" = --config-revision ]; then
+	revision="$(config_revision)" || exit 1
+	printf '%s\t%s\n' "$(config_source_mode)" "$revision"
+	exit 0
+fi
+
 enabled="$(uci_get main enabled 0)"
 wan="$(wan_ip 2>/dev/null || echo unknown)"
 version="not-available"

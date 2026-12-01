@@ -497,3 +497,86 @@ msgstr "生成された設定が無効です"
 
 msgid "Configuration installation failed"
 msgstr "設定のインストールに失敗しました"
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active configuration"
+msgstr "稼働中の設定"
+
+msgid "Apply configuration draft?"
+msgstr "設定の下書きを適用しますか？"
+
+msgid "Configuration view"
+msgstr "設定の表示"
+
+msgid "Could not read the HAProxy configuration revision."
+msgstr "HAProxy 設定のリビジョンを読み取れませんでした。"
+
+msgid "Custom rule"
+msgstr "カスタムルール"
+
+msgid "Default route"
+msgstr "デフォルトルート"
+
+msgid "Destination port"
+msgstr "宛先ポート"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Discard draft"
+msgstr "下書きを破棄"
+
+msgid "Domains"
+msgstr "ドメイン"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Enter a new domain and a valid destination, then select at least one frontend."
+msgstr "新しいドメインと有効な宛先を入力し、フロントエンドを一つ以上選んでください。"
+
+msgid "Enter a valid destination host and port."
+msgstr "有効な宛先ホストとポートを入力してください。"
+
+msgid "Enter one or more domain names separated by spaces."
+msgstr "一つ以上のドメインを空白で区切って入力してください。"
+
+msgid "Frontend"
+msgstr "フロントエンド"
+
+msgid "HAProxy configuration changed while loading. Reload the page."
+msgstr "読み込み中に HAProxy 設定が変更されました。ページを再読み込みしてください。"
+
+msgid "HAProxy draft is too large."
+msgstr "HAProxy の下書きが大きすぎます。"
+
+msgid "HTTPS / SNI"
+msgstr "HTTPS / SNI"
+
+msgid "No services found in this configuration."
+msgstr "この設定にサービスが見つかりませんでした。"
+
+msgid "Reject"
+msgstr "拒否"
+
+msgid "Review and apply"
+msgstr "確認して適用"
+
+msgid "Save to draft"
+msgstr "下書きに保存"
+
+msgid "Select a device or enter a host"
+msgstr "デバイスを選択するかホストを入力"
+
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+msgid "This domain already has a route on the selected frontend."
+msgstr "選択したフロントエンドには、このドメインのルートが既にあります。"
+
+msgid "Unapplied draft"
+msgstr "未適用の下書き"
+
+msgid "Whitespace or line endings changed."
+msgstr "空白または改行コードが変更されました。"

@@ -27,6 +27,8 @@ jobs:
           python-version: "3.11"
       - name: Check sources
         run: python scripts/check.py
+      - name: Exercise custom configuration editing
+        run: node tests/config.test.cjs
       - name: Build portable IPK packages
         run: python scripts/build-ipk.py
       - name: Check package contents
@@ -158,6 +160,8 @@ jobs:
           docker exec haproxy-manager-runtime sh -c \
             'test "$(uci -q get haproxy_manager.main.schema_version)" = 3'
           docker exec haproxy-manager-runtime test -s /www/luci-static/resources/view/haproxy-manager/routes.js
+          docker exec haproxy-manager-runtime haproxy -c -f /ci/tests/fixtures/custom-services.cfg
+          node tests/config.test.cjs --candidate | docker exec -i haproxy-manager-runtime haproxy -c -f /dev/stdin
           docker exec haproxy-manager-runtime sh /ci/tests/openwrt-runtime.sh
           docker exec haproxy-manager-runtime sh -c \
             '/usr/libexec/haproxy-manager/apply >/dev/null; sleep 3'
