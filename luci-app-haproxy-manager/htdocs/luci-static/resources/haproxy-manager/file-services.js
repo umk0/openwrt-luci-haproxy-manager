@@ -88,23 +88,16 @@ var Editor = baseclass.extend({
 		var changes = [];
 		var routes = config.parse(this.source);
 		var message = E('div', { 'class': 'alert-message danger', 'hidden': '' });
-		var elements = group.map(function(route, index) {
-			var fields = [];
-			var domainId = 'hm-route-domain-' + index;
-			var hostId = 'hm-route-host-' + index;
-			var portId = 'hm-route-port-' + index;
+		var paired = group.length > 1 && this.canWrite && group.every(function(route) { return route.domainSpan; });
 
-			if (this.canWrite && route.domainSpan) {
-				var domainInput = E('input', {
-					'id': domainId, 'type': 'text', 'class': 'cbi-input-text',
-					'value': route.domains.join(' ')
-				});
-				fields.push(E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'for': domainId }, _('Domains')),
-					E('div', { 'class': 'cbi-value-field' }, [ domainInput ])
-				]));
+		function domainField(entries, id) {
+			var input = E('input', {
+				'id': id, 'type': 'text', 'class': 'cbi-input-text',
+				'value': entries[0].domains.join(' ')
+			});
+			entries.forEach(function(route) {
 				changes.push(function() {
-					var update = config.domainPatch(route.domainSpan, domainInput.value);
+					var update = config.domainPatch(route.domainSpan, input.value);
 					if (!update)
 						throw new Error(_('Enter one or more domain names separated by spaces.'));
 					var existing = routes.filter(function(entry) {
@@ -116,7 +109,19 @@ var Editor = baseclass.extend({
 						throw new Error(_('This domain already has a route on the selected frontend.'));
 					return update;
 				});
-			}
+			});
+			return field(_('Domains'), id, input);
+		}
+
+		var sharedDomain = paired ? domainField(group, 'hm-route-domains') : '';
+		var elements = group.map(function(route, index) {
+			var fields = [];
+			var domainId = 'hm-route-domain-' + index;
+			var hostId = 'hm-route-host-' + index;
+			var portId = 'hm-route-port-' + index;
+
+			if (this.canWrite && route.domainSpan && !paired)
+				fields.push(domainField([ route ], domainId));
 
 			if (this.canWrite && route.server) {
 				var host = hosts.widget(route.server.host, this.hints, hostId);
@@ -124,13 +129,8 @@ var Editor = baseclass.extend({
 					'id': portId, 'type': 'number', 'min': '1', 'max': '65535',
 					'class': 'cbi-input-text', 'value': route.server.port
 				});
-				fields.push(E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'for': hostId }, _('Destination host')),
-					E('div', { 'class': 'cbi-value-field' }, [ host.render() ])
-				]), E('div', { 'class': 'cbi-value' }, [
-					E('label', { 'class': 'cbi-value-title', 'for': portId }, _('Destination port')),
-					E('div', { 'class': 'cbi-value-field' }, [ port ])
-				]));
+				fields.push(field(_('Destination host'), hostId, host.render()),
+					field(_('Destination port'), portId, port));
 				changes.push(function() {
 					var value = config.formatEndpoint({ host: host.getValue(), port: port.value });
 					if (!value)
@@ -146,11 +146,12 @@ var Editor = baseclass.extend({
 				E('legend', protocol(route) + ' · ' + route.frontend),
 				E('p', targetLabel(route)),
 				E('pre', { 'class': 'hm-notification' }, route.directive),
-				fields
+				...fields
 			]);
 		}, this);
 
 		ui.showModal(routeLabel(group[0]), [
+			sharedDomain,
 			E('div', elements),
 			message,
 			E('div', { 'class': 'right' }, [
@@ -185,7 +186,7 @@ var Editor = baseclass.extend({
 			var id = 'hm-add-' + kind;
 			var select = E('select', { 'id': id, 'class': 'cbi-input-select' }, [
 				E('option', { 'value': '' }, _('Disabled')),
-				choices.map(function(choice) {
+				...choices.map(function(choice) {
 					return E('option', { 'value': choice.id }, choice.id + ' (' + choice.binds.join(', ') + ')');
 				})
 			]);
@@ -208,7 +209,7 @@ var Editor = baseclass.extend({
 		ui.showModal(_('Add service'), [
 			field(_('Domain'), 'hm-add-domain', domainInput),
 			field(_('Destination host'), 'hm-add-host', host.render()),
-			options.map(function(option) { return option.element; }),
+			...options.map(function(option) { return option.element; }),
 			message,
 			E('div', { 'class': 'right' }, [
 				button(this, _('Cancel'), '', ui.hideModal), ' ',
@@ -306,7 +307,7 @@ var Editor = baseclass.extend({
 		this.applyButton.disabled = this.busy || !changed;
 		this.checkButton.disabled = this.busy || !this.source;
 		this.addButton.disabled = this.busy;
-		this.addButton.hidden = !this.canWrite || this.showText || !config.serviceTargets(this.source).length;
+		this.addButton.style.display = !this.canWrite || this.showText || !config.serviceTargets(this.source).length ? 'none' : '';
 		this.badge.textContent = changed ? _('Unapplied draft') : _('Active configuration');
 	},
 

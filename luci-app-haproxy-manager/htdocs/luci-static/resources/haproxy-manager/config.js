@@ -191,6 +191,10 @@ function parse(source) {
 		var routing = section.lines.filter(function(line) {
 			return line.keyword === 'use_backend' || line.keyword === 'default_backend';
 		});
+		var tlsFrontend = mode && mode.words[1] === 'tcp' && routing.some(function(line) {
+			var match = ruleDomains(section, line);
+			return match && match.protocol === 'tls';
+		});
 
 		function describe(line, kind, backendName, backend) {
 			var match = kind === 'rule' ? ruleDomains(section, line) : null;
@@ -202,7 +206,7 @@ function parse(source) {
 
 			routes.push({
 				kind: kind === 'rule' && !match ? 'custom' : kind,
-				protocol: match ? match.protocol : (mode && mode.words[1]) || '',
+				protocol: match ? match.protocol : tlsFrontend ? 'tls' : (mode && mode.words[1]) || '',
 				domains: match ? match.span.values : [],
 				frontend: section.name || section.header.text.trim(),
 				binds: binds,
