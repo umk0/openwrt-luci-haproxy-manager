@@ -110,7 +110,7 @@ return view.extend({
 
 	render: function(data) {
 		if (data[0])
-			return new FileServices(data[0], data[1], false).render();
+			return FileServices.create(data[0], data[1], false).render();
 
 		var m, s, o;
 		var firewall = parseFirewall(data[2].stdout);

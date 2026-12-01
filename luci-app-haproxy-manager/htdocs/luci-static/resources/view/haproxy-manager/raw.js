@@ -11,7 +11,7 @@ return view.extend({
 	},
 
 	render: function(data) {
-		return new FileServices(data[0], data[1], true).render();
+		return FileServices.create(data[0], data[1], true).render();
 	},
 
 	handleSaveApply: null,

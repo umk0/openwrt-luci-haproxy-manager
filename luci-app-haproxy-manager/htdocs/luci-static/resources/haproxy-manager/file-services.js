@@ -72,7 +72,7 @@ function changedLines(before, after) {
 	return result.join('\n');
 }
 
-return baseclass.extend({
+var Editor = baseclass.extend({
 	__init__: function(snapshot, hints, startWithText) {
 		this.snapshot = snapshot;
 		this.source = snapshot.source;
@@ -373,5 +373,11 @@ return baseclass.extend({
 		]);
 		this.refresh();
 		return node;
+	}
+});
+
+return baseclass.extend({
+	create: function(snapshot, hints, startWithText) {
+		return new Editor(snapshot, hints, startWithText);
 	}
 });
