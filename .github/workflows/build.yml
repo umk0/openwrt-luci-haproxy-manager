@@ -167,7 +167,7 @@ jobs:
           docker exec haproxy-manager-runtime sh -c \
             'test "$(uci -q get haproxy_manager.main.schema_version)" = 3'
           docker exec haproxy-manager-runtime cmp -s /etc/haproxy.cfg /ci/tests/fixtures/custom-services.cfg
-          docker exec haproxy-manager-runtime sh -ec '
+          docker exec haproxy-manager-runtime sh -exc '
             test "$(uci -q get haproxy_manager.main.active_mode)" = raw
             uci set haproxy_manager.main.active_mode=none
             uci commit haproxy_manager

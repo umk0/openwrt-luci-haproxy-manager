@@ -152,15 +152,22 @@ package_config_unchanged() {
 	if [ -r /lib/apk/packages/haproxy.conffiles_static ]; then
 		expected="$(awk -v path="$HAPROXY_CFG" '$1 == path { print $2; exit }' \
 			/lib/apk/packages/haproxy.conffiles_static)"
-		current="$(config_revision)" || return 1
 	elif command -v opkg >/dev/null 2>&1; then
 		expected="$(opkg status haproxy | awk -v path="$HAPROXY_CFG" '$1 == path { print $2; exit }')"
-		current="$(md5sum "$HAPROXY_CFG")" || return 1
-		current="${current%% *}"
 	else
 		return 1
 	fi
-	[ -n "$expected" ] && [ "$current" = "$expected" ]
+
+	# opkg can retain a legacy MD5 conffile hash on upgraded installations.
+	case "${#expected}" in
+		64) current="$(config_revision)" || return 1 ;;
+		32)
+			current="$(md5sum "$HAPROXY_CFG")" || return 1
+			current="${current%% *}"
+		;;
+		*) return 1 ;;
+	esac
+	[ "$current" = "$expected" ]
 }
 
 wan_interface() {
