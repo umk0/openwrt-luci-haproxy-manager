@@ -130,6 +130,7 @@ jobs:
           docker exec haproxy-manager-runtime mkdir -p /var/lock
           prepare_raw_upgrade() {
             docker exec haproxy-manager-runtime sh -ec '
+              cp /etc/haproxy.cfg /tmp/haproxy-stock.cfg
               cp /ci/tests/fixtures/custom-services.cfg /etc/haproxy.cfg
               uci set haproxy_manager.main.active_mode=raw
               uci set haproxy_manager.main.upgrade_marker=preserve-me
@@ -170,6 +171,13 @@ jobs:
             test "$(uci -q get haproxy_manager.main.active_mode)" = raw
             uci set haproxy_manager.main.active_mode=none
             uci commit haproxy_manager
+            mv /etc/init.d/haproxy /tmp/haproxy-stock-init
+            printf "#!/bin/sh\n[ \"\$1\" = status ]\n" > /etc/init.d/haproxy
+            chmod 755 /etc/init.d/haproxy
+            test "$(/usr/libexec/haproxy-manager/status --config-revision | cut -f1)" = raw
+            mv /tmp/haproxy-stock.cfg /etc/haproxy.cfg
+            test "$(/usr/libexec/haproxy-manager/status --config-revision | cut -f1)" = none
+            mv /tmp/haproxy-stock-init /etc/init.d/haproxy
           '
           docker exec haproxy-manager-runtime test -s /www/luci-static/resources/view/haproxy-manager/routes.js
           docker exec haproxy-manager-runtime haproxy -c -f /ci/tests/fixtures/custom-services.cfg

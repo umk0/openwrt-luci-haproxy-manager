@@ -141,10 +141,26 @@ config_source_mode() {
 	local mode
 	mode="$(active_mode)"
 	if [ "$mode" = none ] && [ -f "$HAPROXY_CFG" ] &&
-		/etc/init.d/haproxy status >/dev/null 2>&1; then
+		/etc/init.d/haproxy status >/dev/null 2>&1 && ! package_config_unchanged; then
 		mode=raw
 	fi
 	printf '%s\n' "$mode"
+}
+
+package_config_unchanged() {
+	local expected current
+	if [ -r /lib/apk/packages/haproxy.conffiles_static ]; then
+		expected="$(awk -v path="$HAPROXY_CFG" '$1 == path { print $2; exit }' \
+			/lib/apk/packages/haproxy.conffiles_static)"
+		current="$(config_revision)" || return 1
+	elif command -v opkg >/dev/null 2>&1; then
+		expected="$(opkg status haproxy | awk -v path="$HAPROXY_CFG" '$1 == path { print $2; exit }')"
+		current="$(md5sum "$HAPROXY_CFG")" || return 1
+		current="${current%% *}"
+	else
+		return 1
+	fi
+	[ -n "$expected" ] && [ "$current" = "$expected" ]
 }
 
 wan_interface() {

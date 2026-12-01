@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0
 
 - Edit the active HAProxy file through a visual service list and text editor
   sharing one draft. Exact HTTP Host and TLS SNI rules can be added or edited,
