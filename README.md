@@ -14,7 +14,10 @@ for `/etc/haproxy.cfg`.
 - SSH and Remote Desktop presets with sensible port defaults.
 - Custom TCP services with multiple `public:destination` port mappings.
 - Optional WAN firewall rule synchronization and conflict detection.
-- Service changes are validated and applied automatically when saved.
+- Generated services are validated on save. With a custom HAProxy file, both
+  the Services list and raw editor work on the same draft for review and apply.
+- Destination host fields offer known devices from LuCI and accept manual
+  addresses or hostnames.
 - HAProxy is recovered after networking becomes ready if an early fixed-address
   bind fails during router startup, and generated listeners are reconciled after
   a dynamic WAN address change.
@@ -86,6 +89,49 @@ Each public TCP port must be unique. The generator rejects conflicts with the
 shared Web listeners and with other TCP services. Firewall automation manages
 only rules marked as owned by HAProxy Manager. Existing redirects are reported
 or disabled during apply according to the selected conflict policy.
+
+With an active custom file, Services reads `/etc/haproxy.cfg` directly. Exact
+HTTP Host and TLS SNI matches can be edited in place. Matching HTTP/HTTPS
+rules are grouped, and default routes, shared backends, and rejection rules are
+visible. Use Raw Config for advanced rules and review the draft before applying.
+
+Add Service offers a Web domain on compatible existing inputs, or a dedicated
+TCP listener with explicit local and destination addresses and ports. TCP does
+not require a Web frontend. Adding it appends a single `listen` section; it
+does not open a firewall port. The editor checks the file for conflicting binds,
+not sockets held by other processes. A straightforward dedicated listener can
+be edited without rewriting surrounding sections.
+
+Services opens a searchable workspace with a route overview and a section list
+for listeners, ordered rules, ACLs, pools and servers. Jump from a rule to its
+pool, follow references back to listeners, or open a section's source in place.
+The workspace can change the target of an unambiguous
+rule within the same mode, edit literal Host, SNI and Path values, add a server,
+edit server addresses and supported health-check flags and weights, and select
+common balancing algorithms. It changes the same draft as Services and Raw
+Config. The page header exposes validation and change review. Status separates
+listeners, incident causes and recovery points. Diagnostic sections expand
+individually. Settings enables saving when the form changes and lets you
+discard it. In Raw Config, a reported draft line number selects the invalid
+line; validation and review never apply a file.
+Unsupported conditions and options remain visible as source text;
+conditional blocks and ambiguous names are not edited visually.
+
+In custom-file mode, **Import configuration** previews a local UTF-8 file
+(under 256 KiB) and opens it in Services as a draft. It does not upload,
+validate or apply anything until a separate action. Raw Config can download
+the current draft. Include files, certificates and maps are not imported.
+For literal domain routes or a standalone TCP service, **Delete** shows the
+affected listeners and changes only the draft. A shared multi-domain rule can
+keep its other domains. Unreferenced ordinary pools can optionally be removed;
+shared pools, custom error handlers and default routes are kept. Deleting a
+domain is not a deny rule: the default backend may still receive the request.
+Undo the removal to return to the preceding draft, or review it before applying.
+The section list uses display labels, HAProxy descriptions, or inferred names
+based on unambiguous routing rules. A display-name edit writes only a
+`# hm-label:` comment; technical identifiers and references do not change.
+Plain IP listeners and existing simple connection limits and timeouts also
+have form controls. Other directives remain accessible in the section source.
 
 ## Build
 

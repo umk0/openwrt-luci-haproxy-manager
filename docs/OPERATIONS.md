@@ -22,7 +22,21 @@ changes.
 
 Raw mode is selected after applying the expert editor. Automatic recovery may
 restart a stopped raw configuration, but never regenerates or overwrites it.
-Applying Services or Settings again explicitly returns to generated mode.
+Services shows the active file in this mode. Its visual list and Raw Config
+share a single draft. Simple domain matches and dedicated single-server
+endpoints can be edited in place. Quoted or complex conditions and shared or
+multi-server backends can be inspected and edited in Raw Config. Closing the
+page discards the draft.
+
+Validate the draft before applying. Review shows the changed lines. Apply
+requires the original file revision, validates with HAProxy, saves a recovery
+point and waits for HAProxy to report running. Firewall and LuCI bindings are
+managed independently of draft edits.
+
+To return to generated mode, restore a generated recovery point. Advanced users
+can also use `apply --replace-raw <sha256>` after validating the generated UCI
+configuration and enabling managed configuration. This explicitly replaces the
+active file with the generated configuration.
 
 ## Dynamic WAN and multi-WAN
 

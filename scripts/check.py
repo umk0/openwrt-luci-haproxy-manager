@@ -125,7 +125,7 @@ def check_workflow_contracts():
     ).read_text(encoding="utf-8")
     for required in (
         "--backup",
-        "LOCK_BUSY_EXIT=75",
+        'exit "$LOCK_BUSY_EXIT"',
         "restore_on_error",
         "haproxy-manager.apply",
         "capture_uhttpd_bindings",
@@ -157,6 +157,8 @@ def check_workflow_contracts():
         errors += fail("drag-and-drop apply guard must inspect the target row itself")
     if "s.handleSort =" in routes_source:
         errors += fail("route sorting must use the upstream TableSection implementation")
+    if "header.removeAttribute('data-sortable-row')" not in routes_source:
+        errors += fail("column headers must not stage route order changes")
 
     backup_source = (
         PACKAGE / "root" / "usr" / "libexec" / "haproxy-manager" / "backup"
@@ -283,6 +285,9 @@ def check_package_contents():
         "./usr/libexec/haproxy-manager/uninstall",
         "./etc/hotplug.d/iface/95-haproxy-manager",
         "./www/luci-static/resources/haproxy-manager/style.css",
+        "./www/luci-static/resources/haproxy-manager/file-editor.css",
+        "./www/luci-static/resources/haproxy-manager/routing-model.js",
+        "./www/luci-static/resources/haproxy-manager/routing-view.js",
         "./www/luci-static/resources/view/haproxy-manager/routes.js",
         "./www/luci-static/resources/view/haproxy-manager/settings.js",
         "./www/luci-static/resources/view/haproxy-manager/status.js",

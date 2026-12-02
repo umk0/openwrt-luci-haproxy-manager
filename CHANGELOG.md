@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0
+
+- Import a HAProxy file into a shared visual and text draft. Browse frontends,
+  listeners, server pools, and routing rules without rewriting unrelated lines.
+- Add web routes or dedicated TCP services. Remove a domain from the draft,
+  preview affected routes and unused pools, and undo the removal before apply.
+- Review the diff before applying. Draft changes do not restart HAProxy.
+- Inspect TCP connections, HTTP requests, and HTTP 5xx responses per frontend
+  from the last 500 system log messages, without a collector or stored history.
+
+## 1.0.0
+
+- Edit the active HAProxy file through a visual service list and text editor
+  sharing one draft. Exact HTTP Host and TLS SNI rules can be added or edited,
+  with dedicated backend endpoints and default routes visible in Services.
+- Select a destination from LuCI's known devices or enter an address manually.
+- Review changes, validate and reject stale edits before taking a recovery point
+  and applying the draft. Preserve advanced directives and ordering.
+- Block generated apply from replacing an active custom file without an
+  explicit revision. Save recovery settings in custom mode without restarting.
+- Collect full diagnostics for failed WAN reconciliation and send optional
+  notifications even when incident storage is unavailable.
+
 ## 0.6.1 - 2026-08-24
 
 - Keep package removal possible when best-effort runtime cleanup is incomplete.
