@@ -33,10 +33,11 @@ requires the original file revision, validates with HAProxy, saves a recovery
 point and waits for HAProxy to report running. Firewall and LuCI bindings are
 managed independently of draft edits.
 
-To return to generated mode, restore a generated recovery point. Advanced users
-can also use `apply --replace-raw <sha256>` after validating the generated UCI
-configuration and enabling managed configuration. This explicitly replaces the
-active file with the generated configuration.
+To return to previously enabled UCI routes, open **Settings > Use generated
+routes** and confirm the replacement. This validates the generated configuration
+and uses the revision shown when Settings was opened. A stale revision is refused.
+If managed configuration is disabled, restore a known generated recovery point
+instead. A stopped service does not make an unmanaged custom file safe to replace.
 
 ## Dynamic WAN and multi-WAN
 

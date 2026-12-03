@@ -33,6 +33,7 @@ jobs:
           node tests/file-navigation.test.cjs
           node tests/routing-model.test.cjs
           node tests/status-traffic.test.cjs
+          node tests/mode-switch.test.cjs
       - name: Build portable IPK packages
         run: python scripts/build-ipk.py
       - name: Check package contents
@@ -145,9 +146,9 @@ jobs:
             package="$(find runtime-packages -type f -name 'luci-app-haproxy-manager_*.ipk' | head -n1)"
             language="$(find runtime-packages -type f -name 'luci-i18n-haproxy-manager-ru_*.ipk' | head -n1)"
             test -n "$package" && test -n "$language"
-            previous="runtime-packages/luci-app-haproxy-manager_0.6.1-r1_all.ipk"
+            previous="runtime-packages/luci-app-haproxy-manager_1.1.0-r1_all.ipk"
             curl -fsSL -o "$previous" \
-              "https://github.com/umk0/openwrt-luci-haproxy-manager/releases/download/v0.6.1/$(basename "$previous")"
+              "https://github.com/umk0/openwrt-luci-haproxy-manager/releases/download/v1.1.0/$(basename "$previous")"
             docker exec haproxy-manager-runtime opkg update
             docker exec haproxy-manager-runtime opkg install "/ci/$previous"
             prepare_raw_upgrade
@@ -157,9 +158,9 @@ jobs:
             package="$(find runtime-packages -type f -name 'luci-app-haproxy-manager-*.apk' | head -n1)"
             language="$(find runtime-packages -type f -name 'luci-i18n-haproxy-manager-ru-*.apk' | head -n1)"
             test -n "$package" && test -n "$language"
-            previous="runtime-packages/luci-app-haproxy-manager-0.6.1-r1.apk"
+            previous="runtime-packages/luci-app-haproxy-manager-1.1.0-r1.apk"
             curl -fsSL -o "$previous" \
-              "https://github.com/umk0/openwrt-luci-haproxy-manager/releases/download/v0.6.1/$(basename "$previous")"
+              "https://github.com/umk0/openwrt-luci-haproxy-manager/releases/download/v1.1.0/$(basename "$previous")"
             docker exec haproxy-manager-runtime apk update
             docker exec haproxy-manager-runtime apk add --allow-untrusted "/ci/$previous"
             prepare_raw_upgrade
@@ -176,10 +177,12 @@ jobs:
             uci set haproxy_manager.main.active_mode=none
             uci commit haproxy_manager
             mv /etc/init.d/haproxy /tmp/haproxy-stock-init
-            printf "#!/bin/sh\n[ \"\$1\" = status ]\n" > /etc/init.d/haproxy
+            printf "#!/bin/sh\nexit 1\n" > /etc/init.d/haproxy
             chmod 755 /etc/init.d/haproxy
             test "$(/usr/libexec/haproxy-manager/status --config-revision | cut -f1)" = raw
-            mv /tmp/haproxy-stock.cfg /etc/haproxy.cfg
+            if /usr/libexec/haproxy-manager/apply; then exit 1; fi
+            cmp /etc/haproxy.cfg /ci/tests/fixtures/custom-services.cfg
+            cp /tmp/haproxy-stock.cfg /etc/haproxy.cfg
             test "$(/usr/libexec/haproxy-manager/status --config-revision | cut -f1)" = none
             mv /tmp/haproxy-stock-init /etc/init.d/haproxy
           '
@@ -187,6 +190,8 @@ jobs:
           docker exec haproxy-manager-runtime haproxy -c -f /ci/tests/fixtures/custom-services.cfg
           node tests/config.test.cjs --candidate | docker exec -i haproxy-manager-runtime haproxy -c -f /dev/stdin
           docker exec haproxy-manager-runtime sh /ci/tests/openwrt-runtime.sh
+          # Runtime cleanup leaves a stopped custom file, not a disposable generated file.
+          docker exec haproxy-manager-runtime cp /tmp/haproxy-stock.cfg /etc/haproxy.cfg
           docker exec haproxy-manager-runtime sh -c \
             '/usr/libexec/haproxy-manager/apply >/dev/null; sleep 3'
           docker exec haproxy-manager-runtime mv \

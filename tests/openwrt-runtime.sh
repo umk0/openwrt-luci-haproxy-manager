@@ -217,6 +217,15 @@ echo 999999 > /var/lock/haproxy-manager.apply/pid
 $HELPERS/apply --backup "$backup_id" >/dev/null
 sleep 3
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" generated "generated apply mode"
+uci set haproxy_manager.main.active_mode=none
+uci commit haproxy_manager
+assert_eq "$($HELPERS/status --config-revision | cut -f1)" none "unchanged generated file can be managed again"
+printf '\n# local edit\n' >> /etc/haproxy.cfg
+assert_eq "$($HELPERS/status --config-revision | cut -f1)" raw "locally edited file no longer matches generated revision"
+sed -i '$d' /etc/haproxy.cfg
+sed -i '$d' /etc/haproxy.cfg
+uci set haproxy_manager.main.active_mode=generated
+uci commit haproxy_manager
 assert_contains "$(cat /etc/haproxy.cfg)" '198.51.100.10:80' "initial WAN listener"
 assert_contains "$(cat /etc/haproxy.cfg)" '198.51.100.10:2222' "custom SSH-like TCP listener"
 assert_contains "$(cat /etc/haproxy.cfg)" '192.168.1.11:3389' "custom TCP destination mapping"
@@ -271,9 +280,16 @@ if $HELPERS/apply >/dev/null 2>&1; then
 	fail "generated apply overwrote an active custom file"
 fi
 assert_eq "$(current_revision)" "$raw_hash" "custom mode protected from generated apply"
+if $HELPERS/apply --replace-raw "$stale" >/dev/null 2>&1; then
+	fail "switch to generated accepted a stale revision"
+fi
+assert_eq "$(current_revision)" "$raw_hash" "stale switch preserved the custom file"
 $HELPERS/apply --replace-raw "$raw_hash" >/dev/null
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" generated "return to generated mode"
 assert_contains "$(cat /etc/haproxy.cfg)" '198.51.100.11:80' "generated WAN listener"
+if $HELPERS/apply --replace-raw "$(current_revision)" >/dev/null 2>&1; then
+	fail "switch accepted a revision outside custom mode"
+fi
 
 echo 198.51.100.12 > /tmp/haproxy-manager-test-wan
 $HELPERS/recover ifupdate wan
@@ -400,6 +416,9 @@ assert_contains "$(uci -q get uhttpd.main.listen_http)" '[::]:80' "original LuCI
 assert_eq "$(uci -q get "firewall.$redirect.enabled")" 1 "redirect restored on removal"
 assert_eq "$(uci -q get "firewall.$redirect.name")" 'Existing HTTP' "redirect name restored on removal"
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" none "mode after removal"
+assert_eq "$($HELPERS/status --config-revision | cut -f1)" raw "stopped custom file after uninstall is still protected"
+if $HELPERS/apply >/dev/null 2>&1; then fail "overwrote a stopped custom file"; fi
+assert_eq "$(current_revision)" "$raw_hash" "rejected apply kept the stopped custom file"
 if /etc/init.d/haproxy enabled >/dev/null 2>&1 || /etc/init.d/haproxy status >/dev/null 2>&1; then
 	fail "HAProxy service remained enabled after raw removal cleanup"
 fi

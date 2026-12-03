@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Protect unmanaged custom files from generated apply even when HAProxy is stopped.
+- Return to previously enabled UCI routes through an explicit, revision-checked
+  confirmation in Settings. Preserve manual edits made after disabling managed routes.
+- Associate each address and port label with the correct input in grouped route dialogs.
+
 ## 1.1.0
 
 - Import a HAProxy file into a shared visual and text draft. Browse frontends,
