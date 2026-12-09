@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Prepare saved UCI routes in Settings without applying them to a custom file.
+- Explicitly switch to generated routes even on a fresh installation or after
+  upgrading an older disabled configuration. Empty and stale switches are refused.
+
 ## 1.1.1
 
 - Protect unmanaged custom files from generated apply even when HAProxy is stopped.

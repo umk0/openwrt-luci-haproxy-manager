@@ -33,11 +33,13 @@ requires the original file revision, validates with HAProxy, saves a recovery
 point and waits for HAProxy to report running. Firewall and LuCI bindings are
 managed independently of draft edits.
 
-To return to previously enabled UCI routes, open **Settings > Use generated
-routes** and confirm the replacement. This validates the generated configuration
-and uses the revision shown when Settings was opened. A stale revision is refused.
-If managed configuration is disabled, restore a known generated recovery point
-instead. A stopped service does not make an unmanaged custom file safe to replace.
+In raw mode, **Settings > Edit UCI routes** prepares saved routes without
+restarting HAProxy or touching the live file. This also works on a fresh install.
+Return to **HAProxy Settings > Use generated routes** to review the enabled
+routes and confirm the replacement. The manager validates the candidate, saves
+a recovery point, and enables managed configuration on takeover. Empty route
+sets and stale file revisions are refused. A stopped service does not make an
+unmanaged custom file safe to replace.
 
 ## Dynamic WAN and multi-WAN
 

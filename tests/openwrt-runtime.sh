@@ -280,11 +280,33 @@ if $HELPERS/apply >/dev/null 2>&1; then
 	fail "generated apply overwrote an active custom file"
 fi
 assert_eq "$(current_revision)" "$raw_hash" "custom mode protected from generated apply"
+# Simulate an unmanaged file with UCI disabled, including pre-1.1.1 installations.
+uci set haproxy_manager.main.enabled=0
+uci set haproxy_manager.main.active_mode=none
+uci -q delete haproxy_manager.main.generated_revision || true
+uci set "haproxy_manager.$route.enabled=0"
+uci set "haproxy_manager.$tcp_route.enabled=0"
+uci commit haproxy_manager
+assert_eq "$($HELPERS/status --config-revision | cut -f1)" raw "unmanaged file with no recorded revision"
+last_point="$(cat /root/haproxy-manager-backups/LAST)"
+if $HELPERS/apply --replace-raw "$raw_hash" >/dev/null 2>&1; then
+	fail "switch accepted an empty set of routes"
+fi
+assert_eq "$(current_revision)" "$raw_hash" "empty switch kept custom file"
+assert_eq "$(cat /root/haproxy-manager-backups/LAST)" "$last_point" "invalid switch took no recovery point"
+assert_eq "$(uci -q get haproxy_manager.main.enabled)" 0 "empty switch did not enable UCI"
+uci set "haproxy_manager.$route.enabled=1"
+uci set "haproxy_manager.$tcp_route.enabled=1"
+uci commit haproxy_manager
+if $HELPERS/apply >/dev/null 2>&1; then fail "plain apply replaced unmanaged file"; fi
 if $HELPERS/apply --replace-raw "$stale" >/dev/null 2>&1; then
 	fail "switch to generated accepted a stale revision"
 fi
 assert_eq "$(current_revision)" "$raw_hash" "stale switch preserved the custom file"
+assert_eq "$(uci -q get haproxy_manager.main.enabled)" 0 "stale switch did not enable UCI"
 $HELPERS/apply --replace-raw "$raw_hash" >/dev/null
+assert_eq "$(uci -q get haproxy_manager.main.enabled)" 1 "confirmed switch enabled UCI"
+assert_eq "$(uci -q get "firewall.$redirect.enabled")" 0 "takeover kept port ownership"
 assert_eq "$(uci -q get haproxy_manager.main.active_mode)" generated "return to generated mode"
 assert_contains "$(cat /etc/haproxy.cfg)" '198.51.100.11:80' "generated WAN listener"
 if $HELPERS/apply --replace-raw "$(current_revision)" >/dev/null 2>&1; then
